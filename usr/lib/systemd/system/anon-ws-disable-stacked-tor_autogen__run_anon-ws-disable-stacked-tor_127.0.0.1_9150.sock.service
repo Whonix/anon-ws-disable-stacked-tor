@@ -24,3 +24,11 @@ Requires=anon-ws-disable-stacked-tor_autogen__run_anon-ws-disable-stacked-tor_12
 ## https://www.whonix.org/wiki/Redirect_Whonix-Workstation_Ports_or_Unix_Domain_Socket_Files_to_Whonix-Gateway
 ExecStart=/usr/lib/systemd/systemd-socket-proxyd 10.152.152.10:9150
 PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+LockPersonality=true
+SystemCallFilter=~memfd_create
+NoExecPaths=/run /tmp /var/tmp /dev/shm /dev
+NoNewPrivileges=yes

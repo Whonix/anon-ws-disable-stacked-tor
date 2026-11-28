@@ -32,12 +32,18 @@
 # init #
 ########
 
+## Some variables are assigned via default_if_empty, shellcheck doesn't see
+## these as set.
+# shellcheck disable=SC2154
 set -o errexit
 set -o nounset
 set -o pipefail
 set -o errtrace
 shopt -s inherit_errexit
 shopt -s shift_verbose
+export LC_ALL=C
+
+## style-ok: R-170 - /tmp is hardcoded in NoExecPaths= by design.
 
 # shellcheck source=../../../../../kicksecure/helper-scripts/usr/libexec/helper-scripts/strings.bsh
 source /usr/libexec/helper-scripts/strings.bsh
@@ -241,7 +247,15 @@ Requires=anon-ws-disable-stacked-tor_autogen_${file_name}.socket
 ## See Documentation:
 ## https://www.whonix.org/wiki/Redirect_Whonix-Workstation_Ports_or_Unix_Domain_Socket_Files_to_Whonix-Gateway
 ExecStart=/usr/lib/systemd/systemd-socket-proxyd ${destination_where}
-PrivateTmp=yes" > "./usr/lib/systemd/system/anon-ws-disable-stacked-tor_autogen_${file_name}.service"
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+LockPersonality=true
+SystemCallFilter=~memfd_create
+NoExecPaths=/run /tmp /var/tmp /dev/shm /dev
+NoNewPrivileges=yes" > "./usr/lib/systemd/system/anon-ws-disable-stacked-tor_autogen_${file_name}.service"
 
    if [ "${system_run}" = "true" ]; then
       systemctl --system daemon-reload
